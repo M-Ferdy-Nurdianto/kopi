@@ -141,6 +141,10 @@ export default function AdminPage() {
 
         <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
           <div className="mx-auto max-w-[1240px]">
+            <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-brand-200 bg-brand-50/80 px-3.5 py-2.5 text-xs font-medium text-brand lg:hidden">
+              <MonitorSmartphone className="h-4 w-4 shrink-0" />
+              <span>Disarankan buka di Desktop / Laptop agar grafik dan tabel lebih nyaman dibaca.</span>
+            </div>
             <Routes>
               <Route index element={<OverviewSection />} />
               <Route path="analytics" element={<MenuAnalyticsSection />} />
@@ -152,34 +156,6 @@ export default function AdminPage() {
             </Routes>
           </div>
         </main>
-      </div>
-
-      <div className="fixed inset-0 z-[90] flex items-center justify-center bg-skysoft px-6 text-center lg:hidden">
-        <div className="w-full max-w-sm rounded-2xl border border-line bg-white p-6 shadow-card">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand">
-            <MonitorSmartphone className="h-6 w-6" />
-          </div>
-          <h2 className="mt-4 text-lg font-extrabold text-ink">Buka di Desktop / Laptop</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted">
-            Panel Admin dirancang untuk layar besar agar grafik, tabel transaksi, dan export laporan
-            lebih nyaman dibaca.
-          </p>
-          <div className="mt-5 flex flex-col gap-2">
-            <a
-              href="/"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-600"
-            >
-              Kembali ke Beranda
-            </a>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-white px-4 text-xs font-bold text-muted hover:text-ink"
-            >
-              Keluar Akun
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
