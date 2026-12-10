@@ -16,6 +16,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { BrandMark } from '../components/common/BrandMark';
+import { ErrorBoundary } from '../components/common/ErrorBoundary';
 import { OverviewSection } from '../components/admin/OverviewSection';
 import { MenuAnalyticsSection } from '../components/admin/MenuAnalyticsSection';
 import { TransactionsSection } from '../components/admin/TransactionsSection';
@@ -145,15 +146,17 @@ export default function AdminPage() {
               <MonitorSmartphone className="h-4 w-4 shrink-0" />
               <span>Disarankan buka di Desktop / Laptop agar grafik dan tabel lebih nyaman dibaca.</span>
             </div>
-            <Routes>
-              <Route index element={<OverviewSection />} />
-              <Route path="analytics" element={<MenuAnalyticsSection />} />
-              <Route path="transactions" element={<TransactionsSection />} />
-              <Route path="menus" element={<MenusSection />} />
-              <Route path="baristas" element={<BaristasSection />} />
-              <Route path="settings" element={<StoreSettingsSection />} />
-              <Route path="export" element={<ExportSection />} />
-            </Routes>
+            <ErrorBoundary>
+              <Routes>
+                <Route index element={<OverviewSection />} />
+                <Route path="analytics" element={<MenuAnalyticsSection />} />
+                <Route path="transactions" element={<TransactionsSection />} />
+                <Route path="menus" element={<MenusSection />} />
+                <Route path="baristas" element={<BaristasSection />} />
+                <Route path="settings" element={<StoreSettingsSection />} />
+                <Route path="export" element={<ExportSection />} />
+              </Routes>
+            </ErrorBoundary>
           </div>
         </main>
       </div>
