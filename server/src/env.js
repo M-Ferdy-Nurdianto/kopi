@@ -7,7 +7,10 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const serverRoot = path.resolve(here, '..');
 
-const dataDir = path.resolve(serverRoot, process.env.DATA_DIR || 'data');
+const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const dataDir = isServerless
+  ? '/tmp/allinkopi-data'
+  : path.resolve(serverRoot, process.env.DATA_DIR || 'data');
 const uploadsDir = path.join(dataDir, 'uploads');
 fs.mkdirSync(uploadsDir, { recursive: true });
 
@@ -29,8 +32,8 @@ export const env = {
   jwtSecret,
   dataDir,
   uploadsDir,
-  dbFile: path.join(dataDir, 'allinkopi.db'),
-  clientDist: path.resolve(serverRoot, '..', 'client', 'dist'),
+  dbFile: process.env.SQLITE_PATH || (isServerless ? '/tmp/allinkopi.db' : path.join(dataDir, 'allinkopi.db')),
+  clientDist: path.resolve(serverRoot, '..', 'dist'),
 };
 
 export const AUTH_COOKIE = 'aik_session';

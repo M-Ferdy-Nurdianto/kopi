@@ -4,13 +4,17 @@
   "private": true,
   "description": "All In Kopi — mobile coffee cart platform (landing page, barista POS, admin dashboard)",
   "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "setup": "npm install && npm --prefix server install && npm --prefix client install",
+    "install:all": "npm install && npm --prefix client install && npm --prefix server install",
     "dev": "concurrently -n api,web -c blue,green \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev -- --host 127.0.0.1",
     "seed": "npm --prefix server run seed",
-    "build": "npm --prefix client run build",
+    "build": "npm --prefix client install && npm --prefix server install && npm --prefix client run build",
     "start": "npm --prefix server start"
   },
   "devDependencies": {

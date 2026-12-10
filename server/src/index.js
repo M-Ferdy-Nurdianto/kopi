@@ -59,7 +59,7 @@ app.use('/api/barista', baristaRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api', (_req, _res, next) => next(notFound('Endpoint tidak ditemukan.')));
 
-if (fs.existsSync(env.clientDist)) {
+if (!process.env.VERCEL && fs.existsSync(env.clientDist)) {
   app.use(express.static(env.clientDist, { index: false, maxAge: '1h' }));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) return next();
@@ -69,17 +69,21 @@ if (fs.existsSync(env.clientDist)) {
 
 app.use(errorHandler);
 
-const server = app.listen(env.port, () => {
-  console.log(`[api] All In Kopi listening on http://localhost:${env.port}`);
-  console.log(`[api] database: ${env.dbFile}`);
-  if (!fs.existsSync(env.clientDist)) {
-    console.log('[api] client build not found — run the Vite dev server for the UI.');
-  }
-});
+if (!process.env.VERCEL) {
+  const server = app.listen(env.port, () => {
+    console.log(`[api] All In Kopi listening on http://localhost:${env.port}`);
+    console.log(`[api] database: ${env.dbFile}`);
+    if (!fs.existsSync(env.clientDist)) {
+      console.log('[api] client build not found — run the Vite dev server for the UI.');
+    }
+  });
 
-function shutdown(signal) {
-  console.log(`[api] ${signal} received, closing server…`);
-  server.close(() => process.exit(0));
+  function shutdown(signal) {
+    console.log(`[api] ${signal} received, closing server…`);
+    server.close(() => process.exit(0));
+  }
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
 }
-process.on('SIGINT', () => shutdown('SIGINT'));
-process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+export default app;

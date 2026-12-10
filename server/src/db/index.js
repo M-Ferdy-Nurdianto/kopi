@@ -15,9 +15,13 @@ let connection;
 
 export function getDb() {
   if (!connection) {
+    fs.mkdirSync(path.dirname(env.dbFile), { recursive: true });
     connection = new DatabaseSync(env.dbFile);
-    const schema = fs.readFileSync(path.join(here, 'schema.sqlite.sql'), 'utf8');
-    connection.exec(schema);
+    const schemaPath = fileURLToPath(new URL('./schema.sqlite.sql', import.meta.url));
+    if (fs.existsSync(schemaPath)) {
+      const schema = fs.readFileSync(schemaPath, 'utf8');
+      connection.exec(schema);
+    }
   }
   return connection;
 }
