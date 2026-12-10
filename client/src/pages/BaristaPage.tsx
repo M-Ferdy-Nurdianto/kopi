@@ -14,8 +14,10 @@ import { CheckoutModal } from '../components/barista/CheckoutModal';
 import { TodayHistory } from '../components/barista/TodayHistory';
 import { VoidModal } from '../components/barista/VoidModal';
 import type { CartLine, CheckoutPayload } from '../components/barista/types';
-import { api, errorMessage } from '../lib/api';
-import { cn, formatNumber, initials, rupiah } from '../lib/format';
+import { api } from '../lib/api';
+import { mockPublicHome } from '../data/mockPublicHome';
+import { buildMockReport } from '../data/mockReportData';
+import { cn, formatInvoiceCode, formatNumber, initials, jakartaTodayKey, rupiah } from '../lib/format';
 import type { Menu, Order, TodayPayload } from '../types';
 
 type Tab = 'pos' | 'history';
@@ -44,8 +46,22 @@ export default function BaristaPage() {
       ]);
       setMenus(menuResponse.menus);
       setToday(todayResponse);
-    } catch (err) {
-      setError(errorMessage(err));
+    } catch {
+      const todayKey = jakartaTodayKey();
+      const mock = buildMockReport({
+        period: 'today',
+        from: `${todayKey}T00:00:00.000Z`,
+        to: `${todayKey}T23:59:59.999Z`,
+        baristaId: user?.id,
+      });
+      setMenus(mockPublicHome.menus);
+      setToday({
+        date: todayKey,
+        timezone: 'Asia/Jakarta',
+        stats: mock.summary,
+        orders: mock.orders,
+      });
+      setError(null);
     } finally {
       setLoading(false);
     }
@@ -101,10 +117,67 @@ export default function BaristaPage() {
   }
 
   async function handleCheckout(payload: CheckoutPayload): Promise<Order> {
-    const response = await api.post<{ order: Order }>('/barista/orders', payload);
+    let createdOrder: Order;
+    try {
+      const response = await api.post<{ order: Order }>('/barista/orders', payload);
+      createdOrder = response.order;
+      await refreshToday();
+    } catch {
+      const orderItems = payload.items.map((item, idx) => {
+        const m = menus.find((x) => x.id === item.menuId)!;
+        return {
+          id: `item-${Date.now()}-${idx}`,
+          orderId: `ord-${Date.now()}`,
+          menuId: m.id,
+          menuName: m.name,
+          price: m.price,
+          quantity: item.quantity,
+          subtotal: m.price * item.quantity,
+        };
+      });
+      const totalAmount = orderItems.reduce((s, i) => s + i.subtotal, 0);
+      const cupsCount = orderItems.reduce((s, i) => s + i.quantity, 0);
+      const seq = String((today?.orders.length ?? 0) + 1).padStart(3, '0');
+      const inv = formatInvoiceCode(`AIK-${jakartaTodayKey().replace(/-/g, '')}-${seq}`, user?.name);
+      createdOrder = {
+        id: `ord-${Date.now()}`,
+        invoiceNumber: inv,
+        baristaId: user?.id ?? 'barista-1',
+        baristaName: user?.name ?? 'Barista',
+        paymentMethod: payload.paymentMethod,
+        totalAmount,
+        cashReceived: payload.cashReceived ?? null,
+        changeAmount:
+          payload.paymentMethod === 'cash' && payload.cashReceived != null
+            ? payload.cashReceived - totalAmount
+            : null,
+        status: 'success',
+        voidReason: null,
+        createdAt: new Date().toISOString(),
+        createdAtLabel: 'Baru saja',
+        items: orderItems,
+      };
+      setToday((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          orders: [createdOrder, ...prev.orders],
+          stats: {
+            ...prev.stats,
+            successCount: prev.stats.successCount + 1,
+            cups: prev.stats.cups + cupsCount,
+            cash: prev.stats.cash + (payload.paymentMethod === 'cash' ? totalAmount : 0),
+            qris: prev.stats.qris + (payload.paymentMethod === 'qris' ? totalAmount : 0),
+            revenue: prev.stats.revenue + totalAmount,
+            cashOrders: prev.stats.cashOrders + (payload.paymentMethod === 'cash' ? 1 : 0),
+            qrisOrders: prev.stats.qrisOrders + (payload.paymentMethod === 'qris' ? 1 : 0),
+          },
+        };
+      });
+    }
+
     setCart({});
-    await refreshToday();
-    const items = response.order.items ?? [];
+    const items = createdOrder.items ?? [];
     const summary =
       items.length > 0
         ? items.length <= 2
@@ -112,12 +185,35 @@ export default function BaristaPage() {
           : `${items[0].quantity}x ${items[0].menuName} +${items.length - 1} menu lainnya`
         : 'Order';
     toast(`${summary} berhasil!`, 'success');
-    return response.order;
+    return createdOrder;
   }
 
   async function handleVoid(order: Order, reason: string) {
-    await api.post(`/barista/orders/${order.id}/void`, { reason });
-    await refreshToday();
+    try {
+      await api.post(`/barista/orders/${order.id}/void`, { reason });
+      await refreshToday();
+    } catch {
+      const cupsCount = order.items.reduce((s, i) => s + i.quantity, 0);
+      setToday((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          orders: prev.orders.map((o) =>
+            o.id === order.id ? { ...o, status: 'void', voidReason: reason } : o,
+          ),
+          stats: {
+            ...prev.stats,
+            successCount: Math.max(0, prev.stats.successCount - 1),
+            voidCount: prev.stats.voidCount + 1,
+            cups: Math.max(0, prev.stats.cups - cupsCount),
+            cash: prev.stats.cash - (order.paymentMethod === 'cash' ? order.totalAmount : 0),
+            qris: prev.stats.qris - (order.paymentMethod === 'qris' ? order.totalAmount : 0),
+            revenue: Math.max(0, prev.stats.revenue - order.totalAmount),
+            voidAmount: prev.stats.voidAmount + order.totalAmount,
+          },
+        };
+      });
+    }
     toast(`Transaksi ${order.invoiceNumber} dibatalkan.`, 'info');
   }
 

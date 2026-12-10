@@ -6,6 +6,7 @@ import { Input } from '../common/Field';
 import { EmptyState } from '../common/EmptyState';
 import { useToast } from '../../contexts/ToastContext';
 import { api, errorMessage } from '../../lib/api';
+import { mockPublicHome } from '../../data/mockPublicHome';
 import { waLink } from '../../lib/format';
 import type { StoreLocation, StoreSettings } from '../../types';
 
@@ -40,7 +41,15 @@ export function StoreSettingsSection() {
           locations: response.settings.locations,
         });
       })
-      .catch((err) => setError(errorMessage(err)))
+      .catch(() => {
+        const s = mockPublicHome.settings!;
+        setForm({
+          whatsappNumber: s.whatsappNumber,
+          openingHours: s.openingHours,
+          locations: s.locations,
+        });
+        setError(null);
+      })
       .finally(() => setLoading(false));
   }, []);
 

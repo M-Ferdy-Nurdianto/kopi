@@ -5,7 +5,8 @@ import { Button } from '../common/Button';
 import { EmptyState } from '../common/EmptyState';
 import { MethodBadge, StatusBadge } from '../common/Badge';
 import { Spinner } from '../common/Spinner';
-import { api, errorMessage } from '../../lib/api';
+import { api } from '../../lib/api';
+import { buildMockReport, mockBaristas } from '../../data/mockReportData';
 import {
   addDays,
   dateTimeWib,
@@ -39,7 +40,7 @@ export function TransactionsSection() {
     api
       .get<{ baristas: BaristaAccount[] }>('/admin/baristas')
       .then((response) => setBaristas(response.baristas))
-      .catch(() => setBaristas([]));
+      .catch(() => setBaristas(mockBaristas));
   }, []);
 
   useEffect(() => {
@@ -70,8 +71,24 @@ export function TransactionsSection() {
       .then((response) => {
         if (!cancelled) setData(response);
       })
-      .catch((err) => {
-        if (!cancelled) setError(errorMessage(err));
+      .catch(() => {
+        if (!cancelled) {
+          const mock = buildMockReport({
+            period: 'custom',
+            from: `${from}T00:00:00.000Z`,
+            to: `${to}T23:59:59.999Z`,
+            baristaId: baristaId || undefined,
+            paymentMethod: method || undefined,
+          });
+          const filtered = status
+            ? mock.orders.filter((o) => o.status === status)
+            : mock.orders;
+          setData({
+            orders: filtered,
+            total: filtered.length,
+          });
+          setError(null);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

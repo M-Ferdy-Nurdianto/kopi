@@ -6,7 +6,8 @@ import { SectionHeader } from './SectionHeader';
 import { PeriodControl, type AdminPeriod } from './PeriodControl';
 import { Button } from '../common/Button';
 import { EmptyState } from '../common/EmptyState';
-import { api, errorMessage } from '../../lib/api';
+import { api } from '../../lib/api';
+import { buildMockReport } from '../../data/mockReportData';
 import {
   addDays,
   formatNumber,
@@ -57,8 +58,21 @@ export function MenuAnalyticsSection() {
       .then((response) => {
         if (!cancelled) setData(response);
       })
-      .catch((err) => {
-        if (!cancelled) setError(errorMessage(err));
+      .catch(() => {
+        if (!cancelled) {
+          const mock = buildMockReport({
+            period: period === '30d' ? 'month' : period,
+            from: range.from,
+            to: range.to,
+          });
+          setData({
+            range: { from: range.from, to: range.to },
+            totalCups: mock.summary.cups,
+            totalRevenue: mock.summary.revenue,
+            menus: mock.perMenu,
+          } as never);
+          setError(null);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

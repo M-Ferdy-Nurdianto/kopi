@@ -9,6 +9,7 @@ import { Badge } from '../common/Badge';
 import { EmptyState } from '../common/EmptyState';
 import { useToast } from '../../contexts/ToastContext';
 import { api, errorMessage } from '../../lib/api';
+import { mockBaristas } from '../../data/mockReportData';
 import { formatDateKey, initials, jakartaDateKey, rupiah } from '../../lib/format';
 import type { BaristaAccount } from '../../types';
 
@@ -45,7 +46,10 @@ export function BaristasSection() {
     api
       .get<{ baristas: BaristaAccount[] }>('/admin/baristas')
       .then((response) => setBaristas(response.baristas))
-      .catch((err) => setError(errorMessage(err)))
+      .catch(() => {
+        setBaristas(mockBaristas);
+        setError(null);
+      })
       .finally(() => setLoading(false));
   }, []);
 

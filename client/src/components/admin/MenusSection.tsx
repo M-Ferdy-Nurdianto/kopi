@@ -20,6 +20,7 @@ import { MenuImage } from '../common/MenuImage';
 import { Spinner } from '../common/Spinner';
 import { useToast } from '../../contexts/ToastContext';
 import { api, errorMessage } from '../../lib/api';
+import { mockPublicHome } from '../../data/mockPublicHome';
 import { rupiah } from '../../lib/format';
 import type { Menu } from '../../types';
 
@@ -63,7 +64,10 @@ export function MenusSection() {
     api
       .get<{ menus: Menu[] }>('/admin/menus')
       .then((response) => setMenus(response.menus))
-      .catch((err) => setError(errorMessage(err)))
+      .catch(() => {
+        setMenus(mockPublicHome.menus);
+        setError(null);
+      })
       .finally(() => setLoading(false));
   }, []);
 

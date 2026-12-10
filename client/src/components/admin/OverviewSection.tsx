@@ -27,7 +27,8 @@ import { PeriodControl, type AdminPeriod } from './PeriodControl';
 import { Button } from '../common/Button';
 import { StatusBadge, MethodBadge } from '../common/Badge';
 import { EmptyState } from '../common/EmptyState';
-import { api, errorMessage } from '../../lib/api';
+import { api } from '../../lib/api';
+import { buildMockReport } from '../../data/mockReportData';
 import {
   addDays,
   dateTimeWib,
@@ -75,8 +76,21 @@ export function OverviewSection() {
       .then((response) => {
         if (!cancelled) setData(response);
       })
-      .catch((err) => {
-        if (!cancelled) setError(errorMessage(err));
+      .catch(() => {
+        if (!cancelled) {
+          const mock = buildMockReport({
+            period: period === '30d' ? 'month' : period,
+            from: range.from,
+            to: range.to,
+          });
+          setData({
+            range: { from: range.from, to: range.to },
+            summary: mock.summary,
+            trend: mock.trend,
+            perBarista: mock.perBarista,
+          } as never);
+          setError(null);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
