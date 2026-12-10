@@ -153,6 +153,34 @@ export default function AdminPage() {
           </div>
         </main>
       </div>
+
+      <div className="fixed inset-0 z-[90] flex items-center justify-center bg-skysoft px-6 text-center lg:hidden">
+        <div className="w-full max-w-sm rounded-2xl border border-line bg-white p-6 shadow-card">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand">
+            <MonitorSmartphone className="h-6 w-6" />
+          </div>
+          <h2 className="mt-4 text-lg font-extrabold text-ink">Buka di Desktop / Laptop</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted">
+            Panel Admin dirancang untuk layar besar agar grafik, tabel transaksi, dan export laporan
+            lebih nyaman dibaca.
+          </p>
+          <div className="mt-5 flex flex-col gap-2">
+            <a
+              href="/"
+              className="inline-flex h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-600"
+            >
+              Kembali ke Beranda
+            </a>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex h-10 items-center justify-center rounded-xl border border-line bg-white px-4 text-xs font-bold text-muted hover:text-ink"
+            >
+              Keluar Akun
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
