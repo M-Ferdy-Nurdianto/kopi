@@ -87,10 +87,9 @@ export function OverviewSection() {
             range: { from: range.from, to: range.to },
             summary: mock.summary,
             trend: Array.isArray(mock.trend) ? mock.trend : [],
-            baristas: Array.isArray(mock.perBarista) ? mock.perBarista : [],
-            baristaPerformance: Array.isArray(mock.perBarista) ? mock.perBarista : [],
-            recentOrders: Array.isArray(mock.orders) ? mock.orders.slice(0, 10) : [],
-          } as never);
+            perBarista: Array.isArray(mock.perBarista) ? mock.perBarista : [],
+            recent: Array.isArray(mock.orders) ? mock.orders.slice(0, 10) : [],
+          } as AdminOverview);
           setError(null);
         }
       })
