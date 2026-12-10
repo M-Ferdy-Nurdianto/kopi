@@ -87,7 +87,7 @@ export function OverviewSection() {
             range: { from: range.from, to: range.to },
             summary: mock.summary,
             trend: mock.trend,
-            perBarista: mock.perBarista,
+            baristaPerformance: mock.perBarista,
           } as never);
           setError(null);
         }
