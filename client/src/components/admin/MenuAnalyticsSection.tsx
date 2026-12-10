@@ -67,8 +67,7 @@ export function MenuAnalyticsSection() {
           });
           setData({
             range: { from: range.from, to: range.to },
-            totalCups: mock.summary.cups,
-            totalRevenue: mock.summary.revenue,
+            summary: mock.summary,
             menus: mock.perMenu,
           } as never);
           setError(null);
